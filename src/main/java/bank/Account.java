@@ -1,3 +1,5 @@
+package bank;
+
 public class Account {
     private double balance;
     private String status; // "Unverified", "Verified", "Suspended", "Closed"
@@ -30,7 +32,7 @@ public class Account {
         if (target == null || amount <= 0) {
             return false;
         }
-        if (!"Verified".equals(status)) {
+        if (!"Verified".equals(status) ) {
             return false;
         }
         if (amount > balance) {
