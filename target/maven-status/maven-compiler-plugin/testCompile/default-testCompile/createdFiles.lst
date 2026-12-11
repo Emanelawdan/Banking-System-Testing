@@ -1,0 +1,4 @@
+AccountStateCoverageTest.class
+bank\BlackBoxTest.class
+bank\CreditScoreCheckTest.class
+bank\WhiteBoxTest.class

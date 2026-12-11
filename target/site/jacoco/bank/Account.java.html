@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Account.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">banking-system-testing</a> &gt; <a href="index.source.html" class="el_package">bank</a> &gt; <span class="el_source">Account.java</span></div><h1>Account.java</h1><pre class="source lang-java linenums">package bank;
+
+public class Account {
+    private double balance;
+    private String status; // &quot;Unverified&quot;, &quot;Verified&quot;, &quot;Suspended&quot;, &quot;Closed&quot;
+
+<span class="fc" id="L7">    public Account(double initialBalance, String initialStatus) {</span>
+<span class="fc" id="L8">        this.balance = initialBalance;</span>
+<span class="fc" id="L9">        this.status = initialStatus;</span>
+<span class="fc" id="L10">    }</span>
+
+    public boolean deposit(double amount) {
+<span class="fc bfc" id="L13" title="All 8 branches covered.">        if (&quot;Unverified&quot;.equals(status) || &quot;Suspended&quot;.equals(status) || &quot;Closed&quot;.equals(status) || amount &lt;= 0) {</span>
+<span class="fc" id="L14">            return false;</span>
+        }
+<span class="fc" id="L16">        balance += amount;</span>
+<span class="fc" id="L17">        return true;</span>
+    }
+
+    public boolean withdraw(double amount) {
+<span class="fc bfc" id="L21" title="All 6 branches covered.">        if (&quot;Unverified&quot;.equals(status) || &quot;Closed&quot;.equals(status) || &quot;Suspended&quot;.equals(status)) {</span>
+<span class="fc" id="L22">            return false;</span>
+        }
+<span class="fc bfc" id="L24" title="All 4 branches covered.">        if (amount &gt; balance || amount &lt;= 0) {</span>
+<span class="fc" id="L25">            return false;</span>
+        }
+<span class="fc" id="L27">        balance -= amount;</span>
+<span class="fc" id="L28">        return true;</span>
+    }
+
+    public boolean transfer(Account target, double amount) {
+<span class="fc bfc" id="L32" title="All 4 branches covered.">        if (target == null || amount &lt;= 0) {</span>
+<span class="fc" id="L33">            return false;</span>
+        }
+<span class="fc bfc" id="L35" title="All 2 branches covered.">        if (!&quot;Verified&quot;.equals(status) ) {</span>
+<span class="fc" id="L36">            return false;</span>
+        }
+<span class="fc bfc" id="L38" title="All 2 branches covered.">        if (amount &gt; balance) {</span>
+<span class="fc" id="L39">            return false;</span>
+        }
+<span class="fc bfc" id="L41" title="All 2 branches covered.">        if (!target.deposit(amount)) {</span>
+<span class="fc" id="L42">            return false;</span>
+        }
+<span class="fc" id="L44">        balance -= amount;</span>
+<span class="fc" id="L45">        return true;</span>
+    }
+
+    public String viewStatement() {
+<span class="nc" id="L49">        return &quot;Status: &quot; + status + &quot; | Balance: &quot; + balance;</span>
+    }
+
+    public boolean verify() {
+<span class="nc bnc" id="L53" title="All 2 branches missed.">        if (&quot;Unverified&quot;.equals(status)) {</span>
+<span class="nc" id="L54">            status = &quot;Verified&quot;;</span>
+<span class="nc" id="L55">            return true;</span>
+        }
+<span class="nc" id="L57">        return false;</span>
+    }
+
+    public boolean violation() {
+<span class="nc bnc" id="L61" title="All 2 branches missed.">        if (&quot;Unverified&quot;.equals(status)) {</span>
+<span class="nc" id="L62">            status = &quot;Suspended&quot;;</span>
+<span class="nc" id="L63">            return true;</span>
+        }
+<span class="nc" id="L65">        return false;</span>
+    }
+
+    public boolean adminAction() {
+<span class="nc bnc" id="L69" title="All 2 branches missed.">        if (&quot;Suspended&quot;.equals(status)) {</span>
+<span class="nc" id="L70">            status = &quot;Closed&quot;;</span>
+<span class="nc" id="L71">            return true;</span>
+        }
+<span class="nc" id="L73">        return false;</span>
+    }
+
+    public boolean appeal() {
+<span class="nc bnc" id="L77" title="All 2 branches missed.">        if (&quot;Suspended&quot;.equals(status)) {</span>
+<span class="nc" id="L78">            status = &quot;Verified&quot;;</span>
+<span class="nc" id="L79">            return true;</span>
+        }
+<span class="nc bnc" id="L81" title="All 2 branches missed.">        if (&quot;Closed&quot;.equals(status)) {</span>
+<span class="nc" id="L82">            status = &quot;Suspended&quot;;</span>
+<span class="nc" id="L83">            return true;</span>
+        }
+<span class="nc" id="L85">        return false;</span>
+    }
+
+    public double getBalance() {
+<span class="nc" id="L89">        return balance;</span>
+    }
+
+    public String getStatus() {
+<span class="nc" id="L93">        return status;</span>
+    }
+
+    public void setStatus(String status) {
+<span class="nc" id="L97">        this.status = status;</span>
+<span class="nc" id="L98">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>
