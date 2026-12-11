@@ -1,4 +1,2 @@
-AccountStateCoverageTest.class
-bank\BlackBoxTest.class
-bank\CreditScoreCheckTest.class
-bank\WhiteBoxTest.class
+banking\AccountBlackBoxTest.class
+banking\AccountWhiteBoxTest.class
