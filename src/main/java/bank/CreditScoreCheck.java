@@ -1,23 +1,37 @@
-
 package bank;
 
 public class CreditScoreCheck {
 
-    private static final int MIN_SCORE = 0;
+    private static final int MIN_SCORE = 300;
     private static final int MAX_SCORE = 850;
     private static final int APPROVAL_THRESHOLD = 600;
+    private static final double HIGH_VALUE_LIMIT = 500.0;
 
-    public boolean isApproved(int score) {
+    private static final String INVALID_SCORE_MESSAGE =
+            "Invalid credit score. Score must be between 300 and 850.";
 
-        validateScore(score);
+    public boolean isApproved(int creditScore,
+                              double amount,
+                              String accountStatus) {
 
-        return score >= APPROVAL_THRESHOLD;
+        if (isRestrictedAccount(accountStatus)) {
+            return false;
+        }
+
+        validateCreditScore(creditScore);
+
+        return amount <= HIGH_VALUE_LIMIT ||
+                creditScore >= APPROVAL_THRESHOLD;
     }
 
-    private void validateScore(int score) {
+    private boolean isRestrictedAccount(String accountStatus) {
+        return "Closed".equals(accountStatus) ||
+                "Suspended".equals(accountStatus);
+    }
 
-        if (score < MIN_SCORE || score > MAX_SCORE) {
-            throw new IllegalArgumentException("Invalid credit score");
+    private void validateCreditScore(int creditScore) {
+        if (creditScore < MIN_SCORE || creditScore > MAX_SCORE) {
+            throw new IllegalArgumentException(INVALID_SCORE_MESSAGE);
         }
     }
 }
