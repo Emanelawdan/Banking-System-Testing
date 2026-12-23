@@ -17,6 +17,14 @@ public class CreditScoreCheck {
             );
         }
 
+        if (amount <= 500.0) {
+            return true;
+        }
+
+        if (creditScore >= 600) {
+            return true;
+        }
+
         return false;
     }
 }
