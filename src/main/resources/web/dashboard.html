@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Client Dashboard</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+    <div class="top">
+        <h1 id="dashboardHeading">Client Dashboard</h1>
+        <button type="button" class="plain" id="logoutButton">Logout</button>
+    </div>
+
+    <div id="notification" hidden></div>
+
+    <div class="card">
+        <h2>Account Summary</h2>
+        <p>Client Name: <b id="clientName"></b></p>
+        <p>Account Number: <b id="accountNumber"></b></p>
+        <p>Current Balance: $<b id="balance"></b></p>
+        <p>Account Status: <span id="accountStatus" class="status"></span></p>
+    </div>
+
+    <div class="card">
+        <h2>Transactions</h2>
+        <label for="amount">Amount ($)</label>
+        <input type="text" id="amount" name="amount">
+        <div class="error" id="amountError"></div>
+
+        <label for="targetAccount">Target Account Number (transfer only)</label>
+        <input type="text" id="targetAccount" name="targetAccount" placeholder="ACC-1002">
+        <div class="error" id="targetError"></div>
+
+        <button type="button" id="depositButton" disabled>Deposit</button>
+        <button type="button" id="withdrawButton" disabled>Withdraw</button>
+        <button type="button" id="transferButton" disabled>Transfer</button>
+    </div>
+</main>
+
+<script>
+    const colors = {Verified: "green", Suspended: "orange", Closed: "red", Unverified: "gray"};
+
+    function show(id, text) {
+        document.getElementById(id).textContent = text;
+    }
+
+    // Sends a request to the Java server and returns its answer as text
+    async function send(path, fields) {
+        fields.token = sessionStorage.getItem("token");
+        const response = await fetch(path, {method: "POST", body: new URLSearchParams(fields)});
+        const answer = await response.text();
+        if (answer === "NOT_LOGGED_IN" || answer === "NOT_ALLOWED") {
+            window.location.href = "login.html";
+        }
+        return answer;
+    }
+
+    // Fills the summary card and turns the buttons on or off
+    async function loadAccount() {
+        const answer = await send("/account", {});
+        const parts = answer.split("|"); // name | number | balance | status
+        if (parts.length !== 4) {
+            return;
+        }
+        show("clientName", parts[0]);
+        show("accountNumber", parts[1]);
+        show("balance", parts[2]);
+        show("accountStatus", parts[3]);
+        document.getElementById("accountStatus").className = "status " + colors[parts[3]];
+
+        // Only a Verified account can use the buttons
+        const locked = parts[3] !== "Verified";
+        document.getElementById("depositButton").disabled = locked;
+        document.getElementById("withdrawButton").disabled = locked;
+        document.getElementById("transferButton").disabled = locked;
+    }
+
+    function checkAmount(amount) {
+        if (amount === "") {
+            return "Amount cannot be blank.";
+        }
+        if (!/^-?[0-9]+(\.[0-9]{1,2})?$/.test(amount)) {
+            return "Amount must be a number with at most 2 decimals.";
+        }
+        if (Number(amount) <= 0) {
+            return "Amount must be greater than zero.";
+        }
+        return "";
+    }
+
+    function checkTarget(target) {
+        if (target === "") {
+            return "Target account cannot be blank.";
+        }
+        if (!/^ACC-[0-9]{4}$/.test(target)) {
+            return "Invalid format. Expected format: ACC-XXXX.";
+        }
+        return "";
+    }
+
+    async function doTransaction(path) {
+        const box = document.getElementById("notification");
+        box.hidden = true;
+
+        const amount = document.getElementById("amount").value.trim();
+        const target = document.getElementById("targetAccount").value.trim();
+        const amountError = checkAmount(amount);
+        const targetError = path === "/transfer" ? checkTarget(target) : "";
+
+        show("amountError", amountError);
+        show("targetError", targetError);
+        if (amountError !== "" || targetError !== "") {
+            return;
+        }
+
+        const message = await send(path, {amount: amount, target: target});
+        await loadAccount(); // update the balance before showing the message
+
+        box.textContent = message;
+        box.className = message.endsWith("successful") ? "success" : "failure";
+        box.hidden = false;
+    }
+
+    document.getElementById("depositButton").addEventListener("click", function () {
+        doTransaction("/deposit");
+    });
+    document.getElementById("withdrawButton").addEventListener("click", function () {
+        doTransaction("/withdraw");
+    });
+    document.getElementById("transferButton").addEventListener("click", function () {
+        doTransaction("/transfer");
+    });
+    document.getElementById("logoutButton").addEventListener("click", async function () {
+        await send("/logout", {});
+        sessionStorage.removeItem("token");
+        window.location.href = "login.html";
+    });
+
+    loadAccount();
+    setInterval(loadAccount, 1000); // check every second, so an admin's Suspend locks this page
+</script>
+</body>
+</html>

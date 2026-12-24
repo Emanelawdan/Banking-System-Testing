@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Bank Login</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="narrow">
+    <div class="card">
+        <h1 id="loginHeading">Bank Login</h1>
+
+        <form id="loginForm" novalidate>
+            <label for="clientId">Client ID</label>
+            <input type="text" id="clientId" name="clientId" placeholder="ACC-1001">
+            <div class="error" id="clientIdError"></div>
+
+            <label for="password">Password</label>
+            <input type="password" id="password" name="password">
+            <div class="error" id="passwordError"></div>
+
+            <label>Role</label>
+            <label class="radio"><input type="radio" name="role" id="roleClient" value="Client"> Client</label>
+            <label class="radio"><input type="radio" name="role" id="roleAdmin" value="Administrator"> Administrator</label>
+            <div class="error" id="roleError"></div>
+
+            <button type="submit" id="loginButton">Login</button>
+            <div class="error" id="loginError"></div>
+        </form>
+    </div>
+
+    <!-- Testing helper: puts all accounts back to their starting values -->
+    <button type="button" class="plain" id="resetButton">Reset demo data</button>
+    <span id="resetMessage"></span>
+</main>
+
+<script>
+    function show(id, text) {
+        document.getElementById(id).textContent = text;
+    }
+
+    // Each check returns an error message, or "" when the value is fine
+    function checkClientId(clientId) {
+        if (clientId === "") {
+            return "Client ID cannot be blank.";
+        }
+        if (!/^ACC-[0-9]{4}$/.test(clientId)) {
+            return "Invalid format. Expected format: ACC-XXXX.";
+        }
+        return "";
+    }
+
+    function checkPassword(password) {
+        if (password.length < 4) {
+            return "Password must be at least 4 characters long.";
+        }
+        if (password.length > 8) {
+            return "Password cannot exceed 8 characters.";
+        }
+        if (!/^[A-Za-z0-9]+$/.test(password)) {
+            return "Password must contain alphanumeric characters only.";
+        }
+        return "";
+    }
+
+    document.getElementById("loginForm").addEventListener("submit", async function (event) {
+        event.preventDefault(); // stay on this page until the checks pass
+
+        const clientId = document.getElementById("clientId").value;
+        const password = document.getElementById("password").value;
+        const chosenRole = document.querySelector("input[name='role']:checked");
+
+        const clientIdError = checkClientId(clientId);
+        const passwordError = checkPassword(password);
+        const roleError = chosenRole === null ? "Please select a user role." : "";
+
+        show("clientIdError", clientIdError);
+        show("passwordError", passwordError);
+        show("roleError", roleError);
+        show("loginError", "");
+
+        if (clientIdError !== "" || passwordError !== "" || roleError !== "") {
+            return;
+        }
+
+        const fields = new URLSearchParams({clientId: clientId, password: password, role: chosenRole.value});
+        const response = await fetch("/login", {method: "POST", body: fields});
+        const answer = await response.text();
+
+        if (!answer.startsWith("OK|")) {
+            show("loginError", answer);
+            return;
+        }
+
+        sessionStorage.setItem("token", answer.split("|")[1]);
+        if (chosenRole.value === "Client") {
+            window.location.href = "dashboard.html";
+        } else {
+            window.location.href = "admin.html";
+        }
+    });
+
+    document.getElementById("resetButton").addEventListener("click", async function () {
+        const response = await fetch("/reset", {method: "POST"});
+        show("resetMessage", await response.text());
+    });
+</script>
+</body>
+</html>

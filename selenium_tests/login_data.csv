@@ -1,0 +1,16 @@
+TestID,ClientID,Password,Role,ElementID,Expected
+L01,ACC-1001,pass1001,Client,dashboardHeading,Client Dashboard
+L02,ACC-9999,admin123,Administrator,adminHeading,Admin Dashboard
+L03,,pass1001,Client,clientIdError,Client ID cannot be blank.
+L04,ACC1001,pass1001,Client,clientIdError,Invalid format. Expected format: ACC-XXXX.
+L05,ACC-101,pass1001,Client,clientIdError,Invalid format. Expected format: ACC-XXXX.
+L06,ACC-10011,pass1001,Client,clientIdError,Invalid format. Expected format: ACC-XXXX.
+L07,ACC-1001,,Client,passwordError,Password must be at least 4 characters long.
+L08,ACC-1001,abc,Client,passwordError,Password must be at least 4 characters long.
+L09,ACC-1001,abcd,Client,loginError,Login failed: Wrong Client ID or password.
+L10,ACC-1001,pass10012,Client,passwordError,Password cannot exceed 8 characters.
+L11,ACC-1001,pass@123,Client,passwordError,Password must contain alphanumeric characters only.
+L12,ACC-1001,pass1001,,roleError,Please select a user role.
+L13,ACC-1001,pass1001,Administrator,loginError,Login failed: This user is not registered as Administrator.
+L14,ACC-5555,pass1001,Client,loginError,Login failed: Wrong Client ID or password.
+L16,ACC-9999,admin123,Client,loginError,Login failed: This user is not registered as Client.

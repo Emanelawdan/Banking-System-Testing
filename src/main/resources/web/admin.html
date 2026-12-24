@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Admin Dashboard</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+    <div class="top">
+        <h1 id="adminHeading">Admin Dashboard</h1>
+        <button type="button" class="plain" id="logoutButton">Logout</button>
+    </div>
+
+    <div id="notification" hidden></div>
+
+    <div class="card">
+        <h2>Client Accounts</h2>
+        <div class="scroll">
+            <table id="accountsTable">
+                <thead>
+                    <tr><th>Account Number</th><th>Owner Name</th><th>Status</th><th>Actions</th></tr>
+                </thead>
+                <tbody id="accountRows"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>Audit Log</h2>
+        <div id="auditLog"></div>
+    </div>
+</main>
+
+<script>
+    const colors = {Verified: "green", Suspended: "orange", Closed: "red", Unverified: "gray"};
+
+    // The state diagram: which buttons are allowed in each state
+    const allowed = {
+        Unverified: ["verify", "close"],
+        Verified: ["suspend", "close"],
+        Suspended: ["appeal", "close"],
+        Closed: []
+    };
+
+    // Button name -> trigger name in Account.updateStatus()
+    const triggers = {verify: "Verify", suspend: "Violation", close: "AdminAction", appeal: "Appeal"};
+    const buttonLabels = {verify: "Verify", suspend: "Suspend", close: "Close", appeal: "Appeal"};
+
+    // Sends a request to the Java server and returns its answer as text
+    async function send(path, fields) {
+        fields.token = sessionStorage.getItem("token");
+        const response = await fetch(path, {method: "POST", body: new URLSearchParams(fields)});
+        const answer = await response.text();
+        if (answer === "NOT_LOGGED_IN" || answer === "NOT_ALLOWED") {
+            window.location.href = "login.html";
+            return "";
+        }
+        return answer;
+    }
+
+    // Draws one table row. Example ids: status-ACC-1001, suspend-ACC-1001
+    function makeRow(number, name, status) {
+        let buttons = "";
+        for (const action of ["verify", "suspend", "close", "appeal"]) {
+            const disabled = allowed[status].includes(action) ? "" : "disabled";
+            buttons += `<button type="button" id="${action}-${number}" ${disabled}
+                        onclick="doAction('${number}', '${action}')">${buttonLabels[action]}</button>`;
+        }
+        return `<tr>
+                    <td>${number}</td>
+                    <td>${name}</td>
+                    <td><span id="status-${number}" class="status ${colors[status]}">${status}</span></td>
+                    <td>${buttons}</td>
+                </tr>`;
+    }
+
+    async function loadPage() {
+        const accounts = await send("/accounts", {});
+        if (accounts === "") {
+            return;
+        }
+        let rows = "";
+        for (const line of accounts.split("\n")) {
+            const parts = line.split("|"); // number | name | status
+            rows += makeRow(parts[0], parts[1], parts[2]);
+        }
+        document.getElementById("accountRows").innerHTML = rows;
+        document.getElementById("auditLog").textContent = await send("/log", {}) || "No activity yet.";
+    }
+
+    async function doAction(number, action) {
+        const box = document.getElementById("notification");
+        box.hidden = true;
+
+        const message = await send("/action", {account: number, trigger: triggers[action]});
+        await loadPage(); // update the table before showing the message
+
+        box.textContent = message;
+        box.className = message.startsWith("Action blocked") ? "failure" : "success";
+        box.hidden = false;
+    }
+
+    document.getElementById("logoutButton").addEventListener("click", async function () {
+        await send("/logout", {});
+        sessionStorage.removeItem("token");
+        window.location.href = "login.html";
+    });
+
+    loadPage();
+</script>
+</body>
+</html>

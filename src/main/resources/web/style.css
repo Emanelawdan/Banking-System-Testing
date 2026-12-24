@@ -1,0 +1,29 @@
+body { font-family: Arial, sans-serif; background: #eef2f6; color: #1d2b3a; margin: 0; }
+main { max-width: 860px; margin: 40px auto; padding: 0 16px; }
+main.narrow { max-width: 400px; }
+.card { background: white; border: 1px solid #d5dde6; border-radius: 8px; padding: 24px; margin-bottom: 20px; }
+h1 { font-size: 24px; margin: 0 0 20px; }
+h2 { font-size: 18px; margin: 0 0 16px; }
+label { display: block; margin: 14px 0 4px; font-weight: bold; }
+label.radio { display: inline-block; font-weight: normal; margin: 0 16px 0 0; }
+input[type="text"], input[type="password"] { width: 100%; padding: 10px; font-size: 16px; border: 1px solid #8a99a8; border-radius: 4px; box-sizing: border-box; }
+button { background: #14508c; color: white; border: 0; border-radius: 4px; padding: 10px 16px; margin: 16px 6px 0 0; font-size: 15px; cursor: pointer; }
+button.plain { background: white; color: #14508c; border: 1px solid #14508c; }
+button[disabled] { background: #d0d6dc; color: #5b6670; cursor: not-allowed; }
+.error { color: #b3261e; font-size: 14px; margin-top: 4px; }
+.top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+.top h1, .top button { margin: 0; }
+#notification { padding: 12px 16px; border-radius: 4px; margin-bottom: 20px; }
+#notification.success { background: #dff3e4; color: #14532d; }
+#notification.failure { background: #fbe3e1; color: #8c1d18; }
+[hidden] { display: none; }
+.status { color: white; padding: 3px 10px; border-radius: 4px; font-size: 14px; }
+.green { background: #1e7a3c; }
+.orange { background: #b45309; }
+.red { background: #b3261e; }
+.gray { background: #5b6670; }
+.scroll { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; }
+th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid #d5dde6; white-space: nowrap; }
+td button { margin: 0 4px 0 0; padding: 7px 10px; font-size: 14px; }
+#auditLog { white-space: pre-wrap; font-family: monospace; }
