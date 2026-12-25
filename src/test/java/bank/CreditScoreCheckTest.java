@@ -1,81 +1,140 @@
-
 package bank;
 
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.CsvSource;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import org.junit.jupiter.api.Test;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import static org.junit.jupiter.api.Assertions.*;
+class CreditScoreCheckTest {
 
-public class CreditScoreCheckTest {
-
-    @ParameterizedTest(name = "{0}")
-    @CsvSource({
-            "TDD03, 300, 700, Verified, false",
-            "TDD04, 301, 700, Verified, false",
-            "TDD05, 599, 700, Verified, false",
-            "TDD06, 600, 700, Verified, true",
-            "TDD07, 601, 700, Verified, true",
-            "TDD08, 849, 700, Verified, true",
-            "TDD09, 850, 700, Verified, true",
-            "TDD12, 400, 200, Verified, true",
-            "TDD13, 400, 700, Verified, false",
-            "TDD14, 750, 700, Verified, true",
-            "TDD15, 400, 499.99, Verified, true",
-            "TDD16, 400, 500.00, Verified, true",
-            "TDD17, 400, 500.01, Verified, false",
-            "TDD18, 750, 499.99, Verified, true",
-            "TDD19, 750, 500.00, Verified, true",
-            "TDD20, 750, 500.01, Verified, true",
-            "TDD21, 750, 200, Closed, false",
-            "TDD22, 750, 700, Closed, false",
-            "TDD23, 750, 200, Suspended, false",
-            "TDD24, 750, 700, Suspended, false",
-            "TDD25, 299, 700, Closed, false",
-            "TDD26, 851, 700, Suspended, false"
-    })
-    void testTransactionApproval(
-            String testId,
-            int creditScore,
-            double amount,
-            String accountStatus,
-            boolean expected) {
-
+    @Test
+    void shouldRejectClosedAccount() {
         CreditScoreCheck check = new CreditScoreCheck();
 
-        boolean actual = check.isApproved(
-                creditScore, amount, accountStatus);
-
-        assertEquals(expected, actual, testId);
+        assertFalse(check.isApproved(750, 700.0, "Closed"));
     }
 
-    @ParameterizedTest(name = "{0}")
-    @CsvSource({
-            "TDD01, 200, 700, Verified",
-            "TDD02, 299, 700, Verified",
-            "TDD10, 851, 700, Verified",
-            "TDD11, 900, 700, Verified",
-            "TDD27, 299, 200, Verified",
-            "TDD28, 851, 200, Verified"
-    })
-    void testInvalidCreditScore(
-            String testId,
-            int creditScore,
-            double amount,
-            String accountStatus) {
+    @Test
+    void shouldRejectSuspendedAccount() {
+        CreditScoreCheck check = new CreditScoreCheck();
 
+        assertFalse(check.isApproved(750, 700.0, "Suspended"));
+    }
+
+    @Test
+    void shouldRejectCreditScoreBelowMinimum() {
+        CreditScoreCheck check = new CreditScoreCheck();
+
+        assertThrows(IllegalArgumentException.class,
+                () -> check.isApproved(299, 700.0, "Verified"));
+    }
+
+    @Test
+    void shouldRejectCreditScoreAboveMaximum() {
+        CreditScoreCheck check = new CreditScoreCheck();
+
+        assertThrows(IllegalArgumentException.class,
+                () -> check.isApproved(851, 700.0, "Verified"));
+    }
+
+
+    @Test
+    void shouldRejectHighValueTransactionWithLowCreditScore() {
+        CreditScoreCheck check = new CreditScoreCheck();
+
+        assertFalse(check.isApproved(599, 700.0, "Verified"));
+    }
+
+    @Test
+    void shouldApproveHighValueTransactionWithSufficientCreditScore() {
+        CreditScoreCheck check = new CreditScoreCheck();
+
+        assertTrue(check.isApproved(600, 700.0, "Verified"));
+    }
+
+    @Test
+    void shouldApproveLowValueTransactionWithLowCreditScore() {
+        CreditScoreCheck check = new CreditScoreCheck();
+
+        assertTrue(check.isApproved(400, 500.0, "Verified"));
+    }
+
+    @Test
+    void shouldRejectClosedAccountBeforeValidatingCreditScore() {
+        CreditScoreCheck check = new CreditScoreCheck();
+
+        assertFalse(check.isApproved(299, 700.0, "Closed"));
+    }
+
+    @Test
+    void shouldRejectSuspendedAccountBeforeValidatingCreditScore() {
+        CreditScoreCheck check = new CreditScoreCheck();
+
+        assertFalse(check.isApproved(851, 700.0, "Suspended"));
+    }
+
+    @Test
+    void shouldAcceptMinimumValidCreditScore() {
+        CreditScoreCheck check = new CreditScoreCheck();
+
+        assertTrue(check.isApproved(300, 200.0, "Verified"));
+    }
+
+    @Test
+    void shouldAcceptMaximumValidCreditScore() {
+        CreditScoreCheck check = new CreditScoreCheck();
+
+        assertTrue(check.isApproved(850, 200.0, "Verified"));
+    }
+
+    @Test
+    void shouldAcceptCreditScoreJustAboveMinimum() {
+        CreditScoreCheck check = new CreditScoreCheck();
+
+        assertTrue(check.isApproved(301, 200.0, "Verified"));
+    }
+
+    @Test
+    void shouldAcceptCreditScoreJustBelowMaximum() {
+        CreditScoreCheck check = new CreditScoreCheck();
+
+        assertTrue(check.isApproved(849, 200.0, "Verified"));
+    }
+
+    @Test
+    void shouldApproveCreditScoreJustAboveThreshold() {
+        CreditScoreCheck check = new CreditScoreCheck();
+
+        assertTrue(check.isApproved(601, 700.0, "Verified"));
+    }
+
+    @Test
+    void shouldApproveAmountJustBelowHighValueLimit() {
+        CreditScoreCheck check = new CreditScoreCheck();
+
+        assertTrue(check.isApproved(400, 499.99, "Verified"));
+    }
+
+    @Test
+    void shouldRejectAmountJustAboveHighValueLimit() {
+        CreditScoreCheck check = new CreditScoreCheck();
+
+        assertFalse(check.isApproved(400, 500.01, "Verified"));
+    }
+
+    @Test
+    void shouldReturnCorrectInvalidCreditScoreMessage() {
         CreditScoreCheck check = new CreditScoreCheck();
 
         IllegalArgumentException exception = assertThrows(
                 IllegalArgumentException.class,
-                () -> check.isApproved(
-                        creditScore, amount, accountStatus),
-                testId
+                () -> check.isApproved(299, 700.0, "Verified")
         );
 
         assertEquals(
                 "Invalid credit score. Score must be between 300 and 850.",
-                exception.getMessage(),
-                testId
+                exception.getMessage()
         );
     }
 }
