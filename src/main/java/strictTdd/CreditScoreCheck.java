@@ -20,6 +20,10 @@ public class CreditScoreCheck {
             );
         }
 
+        if (amount > 500.0 && creditScore < 600) {
+            return false;
+        }
+
         return true;
     }
 }
