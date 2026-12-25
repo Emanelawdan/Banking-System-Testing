@@ -1,5 +1,6 @@
 package strictTdd;
 
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 
@@ -17,5 +18,13 @@ class CreditScoreCheckTest {
         CreditScoreCheck check = new CreditScoreCheck();
 
         assertFalse(check.isApproved(750, 700.0, "Suspended"));
+    }
+
+    @Test
+    void shouldRejectCreditScoreBelowMinimum() {
+        CreditScoreCheck check = new CreditScoreCheck();
+
+        assertThrows(IllegalArgumentException.class,
+                () -> check.isApproved(299, 700.0, "Verified"));
     }
 }
