@@ -3,6 +3,7 @@ package strictTdd;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class CreditScoreCheckTest {
 
@@ -43,6 +44,15 @@ class CreditScoreCheckTest {
 
         assertFalse(check.isApproved(599, 700.0, "Verified"));
     }
+
+    @Test
+    void shouldApproveHighValueTransactionWithSufficientCreditScore() {
+        CreditScoreCheck check = new CreditScoreCheck();
+
+        assertTrue(check.isApproved(600, 700.0, "Verified"));
+    }
+
+
 
 
 }
