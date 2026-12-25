@@ -5,6 +5,7 @@ import org.junit.jupiter.params.provider.CsvSource;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+//class TransactionProcessor:  validateTransactionMetrics()
 class TransactionProcessorWhiteBoxTest {
 
     @ParameterizedTest(name = "{0}")

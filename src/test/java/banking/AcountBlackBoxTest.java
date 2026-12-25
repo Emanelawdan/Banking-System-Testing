@@ -10,7 +10,7 @@ class AccountBlackBoxTest {
 
     private static final double START_BALANCE = 5000;
 
-    // ---------------- deposit() ----------------
+    //deposit()
     @ParameterizedTest(name = "{0}")
     @CsvSource({
             // id,   status,     amount, expected, expectedBalance
@@ -31,7 +31,7 @@ class AccountBlackBoxTest {
         assertEquals(expectedBalance, account.getBalance());
     }
 
-    // ---------------- withdraw() ----------------
+    //withdraw()
     @ParameterizedTest(name = "{0}")
     @CsvSource({
             // id,   status,     amount, expected, expectedBalance
@@ -55,7 +55,7 @@ class AccountBlackBoxTest {
         assertEquals(expectedBalance, account.getBalance());
     }
 
-    // ---------------- transfer() ----------------
+    //transfer()
     @ParameterizedTest(name = "{0}")
     @CsvSource(nullValues = "NULL", value = {
             // id,   sender,     target,   amount, limit, expected, senderAfter, targetAfter

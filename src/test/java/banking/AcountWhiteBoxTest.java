@@ -13,8 +13,7 @@ class AccountWhiteBoxTest {
 
     private static final double START_BALANCE = 100;
 
-    // ---------------- deposit() ----------------
-
+    //deposit()
     @ParameterizedTest(name = "{0}")
     @CsvSource({
             // id,   status,   amount, expected, expectedBalance
@@ -31,7 +30,7 @@ class AccountWhiteBoxTest {
         assertEquals(expectedBalance, account.getBalance());
     }
 
-
+    //withdraw()
     @ParameterizedTest(name = "{0}")
     @CsvSource({
             // id,   status,   amount, expected, expectedBalance
@@ -52,7 +51,7 @@ class AccountWhiteBoxTest {
     }
 
 
-
+    //transfer()
     @ParameterizedTest(name = "{0}")
     @CsvSource(nullValues = "NULL", value = {
             // id,   sender,   target,   amount, limit, expected, senderAfter, targetAfter
