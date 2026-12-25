@@ -3,7 +3,7 @@ package banking;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
-    class AccountStateTest {
+    class AccountStateCoverageTest {
 
         @Test
         void SC1_AllStatesCoverage() {
@@ -123,6 +123,69 @@ import static org.junit.jupiter.api.Assertions.*;
             acc.updateStatus("Appeal");
 
             assertEquals("Verified", acc.getStatus());
+        }
+        @Test
+        void Test11_InvalidTransitions() {
+            Account unverified = new Account("ACC012", 1000.0, "Unverified");
+            Account verified = new Account("ACC013", 1000.0, "Verified");
+            Account suspended = new Account("ACC014", 1000.0, "Suspended");
+            Account closed = new Account("ACC015", 1000.0, "Closed");
+
+            unverified.updateStatus("Violation");
+            assertEquals("Unverified", unverified.getStatus());
+            unverified.updateStatus("Appeal");
+            assertEquals("Unverified", unverified.getStatus());
+
+            verified.updateStatus("Verify");
+            assertEquals("Verified", verified.getStatus());
+            verified.updateStatus("Appeal");
+            assertEquals("Verified", verified.getStatus());
+
+            suspended.updateStatus("Verify");
+            assertEquals("Suspended", suspended.getStatus());
+            suspended.updateStatus("Violation");
+            assertEquals("Suspended", suspended.getStatus());
+
+            closed.updateStatus("Verify");
+            assertEquals("Closed", closed.getStatus());
+            closed.updateStatus("Violation");
+            assertEquals("Closed", closed.getStatus());
+            closed.updateStatus("AdminAction");
+            assertEquals("Closed", closed.getStatus());
+            closed.updateStatus("Appeal");
+            assertEquals("Closed", closed.getStatus());
+        }
+
+        @Test
+        void Test12_VerifiedAccountTransactions() {
+            Account acc = new Account("ACC016", 1000.0, "Verified");
+            Account target = new Account("ACC017", 500.0, "Verified");
+
+            assertTrue(acc.deposit(100.0));
+            assertTrue(acc.withdraw(100.0));
+            assertTrue(acc.transfer(target, 100.0, 1000.0));
+            assertEquals(900.0, acc.getBalance());
+            assertEquals(600.0, target.getBalance());
+        }
+
+        @Test
+        void Test13_ClosedAccountTransactions() {
+            Account acc = new Account("ACC018", 1000.0, "Closed");
+            Account target = new Account("ACC019", 500.0, "Verified");
+
+            assertFalse(acc.withdraw(100.0));
+            assertFalse(acc.transfer(target, 100.0, 1000.0));
+            assertEquals(1000.0, acc.getBalance());
+            assertEquals(500.0, target.getBalance());
+        }
+
+        @Test
+        void Test14_UnverifiedAccountTransactions() {
+            Account acc = new Account("ACC020", 1000.0, "Unverified");
+
+            assertFalse(acc.deposit(100.0));
+            assertFalse(acc.withdraw(100.0));
+            assertEquals(1000.0, acc.getBalance());
         }
     }
 
