@@ -36,14 +36,14 @@ def open_dashboard(driver, client_id, password, colour):
     wait_for(driver, (By.CSS_SELECTOR, "#accountStatus." + colour))
 
 
-# Status -> label colour. LOCKED means the three buttons are disabled.
-@pytest.mark.parametrize("client_id, password, status, colour, buttons", [
-    ("ACC-1001", "pass1001", "Verified", "green", "OPEN"),
-    ("ACC-1003", "pass1003", "Suspended", "orange", "LOCKED"),
-    ("ACC-1004", "pass1004", "Closed", "red", "LOCKED"),
-    ("ACC-1005", "pass1005", "Unverified", "gray", "LOCKED"),
+# Guidelines, page 2: label colour, and which buttons are disabled in each state
+@pytest.mark.parametrize("client_id, password, status, colour, locked_buttons", [
+    ("ACC-1001", "pass1001", "Verified", "green", []),
+    ("ACC-1003", "pass1003", "Suspended", "orange", ["withdrawButton", "transferButton"]),
+    ("ACC-1004", "pass1004", "Closed", "red", ["depositButton", "withdrawButton", "transferButton"]),
+    ("ACC-1005", "pass1005", "Unverified", "gray", []),
 ])
-def test_status_and_buttons(client_id, password, status, colour, buttons):
+def test_status_and_buttons(client_id, password, status, colour, locked_buttons):
     driver = webdriver.Chrome()
     try:
         open_dashboard(driver, client_id, password, colour)
@@ -52,7 +52,7 @@ def test_status_and_buttons(client_id, password, status, colour, buttons):
 
         save_picture(driver, "dashboard_status_" + status)
         for button in ["depositButton", "withdrawButton", "transferButton"]:
-            if buttons == "LOCKED":
+            if button in locked_buttons:
                 wait_for(driver, (By.CSS_SELECTOR, "#" + button + "[disabled]"))
             else:
                 # An enabled button reacts to a click: with no amount it shows an error
@@ -122,7 +122,6 @@ BAD_SCORE = "Invalid credit score. Score must be between 300 and 850."
     ("ACC-1001", "pass1001", "transferButton", "1000", "ACC-1002", "Transfer successful", "4000.00"),
     ("ACC-1001", "pass1001", "transferButton", "1001", "ACC-1002", "Transfer failed", "5000.00"),
     ("ACC-1001", "pass1001", "transferButton", "50", "ACC-5555", "Account not found", "5000.00"),
-    ("ACC-1001", "pass1001", "transferButton", "50", "ACC-1003", "Target account is not Verified", "5000.00"),
     ("ACC-1001", "pass1001", "transferButton", "50", "ACC-1001", "Cannot transfer to the same account", "5000.00"),
     ("ACC-1002", "pass1002", "transferButton", "500", "ACC-1001", "Transfer successful", "1500.00"),
     ("ACC-1002", "pass1002", "transferButton", "501", "ACC-1001", LOW_SCORE, "2000.00"),

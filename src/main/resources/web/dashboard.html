@@ -70,11 +70,12 @@
         show("accountStatus", parts[3]);
         document.getElementById("accountStatus").className = "status " + colors[parts[3]];
 
-        // Only a Verified account can use the buttons
-        const locked = parts[3] !== "Verified";
-        document.getElementById("depositButton").disabled = locked;
-        document.getElementById("withdrawButton").disabled = locked;
-        document.getElementById("transferButton").disabled = locked;
+        // Guidelines, page 2: Suspended = no Withdraw or Transfer, Closed = no buttons
+        const suspended = parts[3] === "Suspended";
+        const closed = parts[3] === "Closed";
+        document.getElementById("depositButton").disabled = closed;
+        document.getElementById("withdrawButton").disabled = suspended || closed;
+        document.getElementById("transferButton").disabled = suspended || closed;
     }
 
     function checkAmount(amount) {

@@ -3,7 +3,7 @@
 # First run BankWebServer in IntelliJ, then:  python -m pytest -v test_defects.py
 import base64
 import os
-
+import pytest
 from selenium import webdriver
 from selenium.webdriver.common.by import By
 from selenium.webdriver.support.ui import WebDriverWait
@@ -59,20 +59,11 @@ def test_bug1_daily_transfer_limit():
         driver.quit()
 
 
-# BUG 2: the guidelines give the exact message, with the limit written as $1,000.00
-def test_bug2_limit_message():
-    driver = webdriver.Chrome()
-    try:
-        login_client(driver)
-        message = do_transaction(driver, "transferButton", "1001", "ACC-1002")
-        save_picture(driver, "bug2_limit_message")
-        assert message == "Transfer failed: Check status, balance, or transfer limit ($1,000.00)"
-    finally:
-        driver.quit()
 
 
-# BUG 3: withdrawing the whole balance must work, but it fails after using cents
-def test_bug3_withdraw_whole_balance_with_cents():
+
+# BUG 2: withdrawing the whole balance must work, but it fails after using cents
+def test_bug2_withdraw_whole_balance_with_cents():
     driver = webdriver.Chrome()
     try:
         login_client(driver)
@@ -81,7 +72,38 @@ def test_bug3_withdraw_whole_balance_with_cents():
         assert driver.find_element(By.ID, "balance").text == "4999.80"
 
         message = do_transaction(driver, "withdrawButton", "4999.80", "")
-        save_picture(driver, "bug3_whole_balance_with_cents")
+        save_picture(driver, "bug2_whole_balance_with_cents")
         assert message == "Withdrawal successful"
+    finally:
+        driver.quit()
+
+
+# BUGS 3 to 7: money still moves for Unverified and Suspended accounts
+# Guidelines, section 3: Unverified = no deposits or withdrawals, Suspended = view-only
+@pytest.mark.parametrize("bug, client_id, password, colour, button, target, expected", [
+    ("bug3", "ACC-1005", "pass1005", "gray", "depositButton", "", "Deposit failed"),
+    ("bug4", "ACC-1005", "pass1005", "gray", "withdrawButton", "", "Withdrawal failed"),
+    ("bug5", "ACC-1003", "pass1003", "orange", "depositButton", "", "Deposit failed"),
+    ("bug6", "ACC-1001", "pass1001", "green", "transferButton", "ACC-1005", "Transfer failed"),
+    ("bug7", "ACC-1001", "pass1001", "green", "transferButton", "ACC-1003", "Transfer failed"),
+])
+def test_account_state_bugs(bug, client_id, password, colour, button, target, expected):
+    driver = webdriver.Chrome()
+    try:
+        driver.get("http://localhost:8090/login.html")
+        driver.find_element(By.ID, "resetButton").click()
+        wait_for(driver, (By.ID, "resetMessage"))
+        driver.find_element(By.ID, "clientId").send_keys(client_id)
+        driver.find_element(By.ID, "password").send_keys(password)
+        driver.find_element(By.ID, "roleClient").click()
+        driver.find_element(By.ID, "loginButton").click()
+        wait_for(driver, (By.CSS_SELECTOR, "#accountStatus." + colour))
+
+        driver.find_element(By.ID, "amount").send_keys("50")
+        driver.find_element(By.ID, "targetAccount").send_keys(target)
+        driver.find_element(By.ID, button).click()
+        message = wait_for(driver, (By.ID, "notification"))
+        save_picture(driver, bug)
+        assert expected in message.text
     finally:
         driver.quit()

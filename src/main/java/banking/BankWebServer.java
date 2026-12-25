@@ -15,7 +15,7 @@ import java.util.*;
 /**
  * Small web server for the GUI.
  * It shows the HTML pages and passes every button click to the team's banking classes.
- * Run main(), then open http://localhost:8080/login.html
+ * Run main(), then open http://localhost:8090/login.html
  */
 public class BankWebServer {
 
@@ -154,10 +154,8 @@ public class BankWebServer {
     }
 
     private static String deposit(String id, double amount) {
-        // Account.deposit() accepts Suspended and Unverified accounts, so the GUI checks first
-        if (!isVerified(id)) {
-            return "Deposit failed: Account is not Verified";
-        }
+
+
         if (amount <= 0) {
             return "Deposit failed: Invalid amount";
         }
@@ -167,16 +165,18 @@ public class BankWebServer {
     }
 
     private static String withdraw(String id, double amount) {
-        // Account.withdraw() accepts Unverified accounts, so the GUI checks first
-        if (!isVerified(id)) {
-            return "Withdrawal failed: Account is not Verified";
+        // Guidelines, section 7: Suspended and Closed are rejected before the credit score is checked
+        String status = accountService.findAccount(id).getStatus();
+        if (status.equals("Suspended") || status.equals("Closed")) {
+            return controller.handleWithdrawal(id, amount);
         }
+
         if (amount <= 0) {
             return "Withdrawal failed: Invalid amount";
         }
         String message;
         try {
-            if (creditScoreCheck.isApproved(creditScores.get(id), amount, "Verified")) {
+            if (creditScoreCheck.isApproved(creditScores.get(id), amount, status)) {
                 message = controller.handleWithdrawal(id, amount);
             } else {
                 message = "Transaction denied: Credit score below 600 threshold for high-value requests.";
@@ -192,10 +192,8 @@ public class BankWebServer {
         if (id.equals(targetId)) {
             return "Transfer failed: Cannot transfer to the same account";
         }
-        // Account.transfer() accepts Suspended and Unverified targets, so the GUI checks first
-        if (accountService.findAccount(targetId) != null && !isVerified(targetId)) {
-            return "Transfer failed: Target account is not Verified";
-        }
+
+
         String message;
         try {
             message = transferService.transfer(id, targetId, amount, creditScores.get(id));
@@ -238,9 +236,7 @@ public class BankWebServer {
 
     // ---------- Small helpers ----------
 
-    private static boolean isVerified(String id) {
-        return accountService.findAccount(id).getStatus().equals("Verified");
-    }
+
 
     /** Returns 0 (always rejected) when the text is not a normal number. */
     private static double readAmount(Map<String, String> fields) {
