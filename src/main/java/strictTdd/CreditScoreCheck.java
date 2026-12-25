@@ -4,6 +4,8 @@ public class CreditScoreCheck {
 
     private static final int MIN_SCORE = 300;
     private static final int MAX_SCORE = 850;
+    private static final int APPROVAL_THRESHOLD = 600;
+    private static final double HIGH_VALUE_LIMIT = 500.0;
 
     public boolean isApproved(int creditScore,
                               double amount,
@@ -20,7 +22,8 @@ public class CreditScoreCheck {
             );
         }
 
-        if (amount > 500.0 && creditScore < 600) {
+        if (amount > HIGH_VALUE_LIMIT &&
+                creditScore < APPROVAL_THRESHOLD) {
             return false;
         }
 
