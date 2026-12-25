@@ -27,4 +27,12 @@ class CreditScoreCheckTest {
         assertThrows(IllegalArgumentException.class,
                 () -> check.isApproved(299, 700.0, "Verified"));
     }
+
+    @Test
+    void shouldRejectCreditScoreAboveMaximum() {
+        CreditScoreCheck check = new CreditScoreCheck();
+
+        assertThrows(IllegalArgumentException.class,
+                () -> check.isApproved(851, 700.0, "Verified"));
+    }
 }
