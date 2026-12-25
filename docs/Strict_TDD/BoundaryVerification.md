@@ -173,3 +173,105 @@ This test verifies the valid credit score immediately above the minimum boundary
 *Figure 7: Successful verification of the credit score immediately above the minimum boundary.*
 
 ### 4.6 Credit Score Just Below
+
+### 4.6 Credit Score Just Below the Maximum
+
+| Parameter | Value |
+|---|---|
+| Credit score | 849 |
+| Transaction amount | 200.0 |
+| Account status | Verified |
+| Expected result | true |
+| Actual result | true |
+
+This test verifies the valid credit score immediately below the maximum boundary.
+
+**Test results:** 13 passed, 0 failed.
+
+![Credit Score Just Below Maximum](Screenshots/Cycle8_JustBelowMaximum_VERIFICATION.png)
+
+*Figure 8: Successful verification of the credit score immediately below the maximum boundary.*
+
+### 4.7 Credit Score Just Above the Approval Threshold
+
+| Parameter | Value |
+|---|---|
+| Credit score | 601 |
+| Transaction amount | 700.0 |
+| Account status | Verified |
+| Expected result | true |
+| Actual result | true |
+
+This test verifies that a high-value transaction is approved when the credit score is immediately above the approval threshold.
+
+**Test results:** 14 passed, 0 failed.
+
+![Credit Score Just Above Threshold](Screenshots/Cycle8_JustAboveThreshold_VERIFICATION.png)
+
+*Figure 9: Successful verification of the credit score immediately above the approval threshold.*
+
+### 4.8 Transaction Amount Just Below the High-Value Limit
+
+| Parameter | Value |
+|---|---|
+| Credit score | 400 |
+| Transaction amount | 499.99 |
+| Account status | Verified |
+| Expected result | true |
+| Actual result | true |
+
+This test verifies that a transaction immediately below the high-value transaction threshold is approved even when the credit score is below 600.
+
+**Test results:** 15 passed, 0 failed.
+
+![Transaction Amount Just Below Limit](Screenshots/Cycle8_JustBelowAmountLimit_VERIFICATION.png)
+
+*Figure 10: Successful verification of the transaction amount immediately below the high-value limit.*
+
+### 4.9 Transaction Amount Just Above the High-Value Limit
+
+| Parameter | Value |
+|---|---|
+| Credit score | 400 |
+| Transaction amount | 500.01 |
+| Account status | Verified |
+| Expected result | false |
+| Actual result | false |
+
+This test verifies that a transaction immediately above the high-value transaction threshold is rejected when the credit score is below 600.
+
+**Test results:** 16 passed, 0 failed.
+
+![Transaction Amount Just Above Limit](Screenshots/Cycle8_JustAboveAmountLimit_VERIFICATION.png)
+
+*Figure 11: Successful verification of the transaction amount immediately above the high-value limit.*
+
+### 4.10 Invalid Credit Score Exception Message
+
+| Parameter | Value |
+|---|---|
+| Credit score | 299 |
+| Transaction amount | 700.0 |
+| Account status | Verified |
+| Expected exception | IllegalArgumentException |
+| Actual exception | IllegalArgumentException |
+
+**Expected exception message:**
+
+`Invalid credit score. Score must be between 300 and 850.`
+
+This test verifies that the correct exception type and exception message are produced when an invalid credit score is provided.
+
+**Test results:** 17 passed, 0 failed.
+
+![Exception Message Verification](Screenshots/Cycle8_ExceptionMessage_VERIFICATION.png)
+
+*Figure 12: Successful verification of the invalid credit score exception message.*
+
+## 5. Conclusion
+
+All additional verification tests passed successfully without requiring further production code modifications or refactoring.
+
+The final Credit Score Check unit test suite consists of 17 individual test cases, all passing successfully.
+
+The additional tests confirmed the correctness of the transaction approval rules, boundary values, validation priority, and exception handling.
