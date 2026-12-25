@@ -11,4 +11,11 @@ class CreditScoreCheckTest {
 
         assertFalse(check.isApproved(750, 700.0, "Closed"));
     }
+
+    @Test
+    void shouldRejectSuspendedAccount() {
+        CreditScoreCheck check = new CreditScoreCheck();
+
+        assertFalse(check.isApproved(750, 700.0, "Suspended"));
+    }
 }
