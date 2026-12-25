@@ -2,6 +2,9 @@ package strictTdd;
 
 public class CreditScoreCheck {
 
+    private static final int MIN_SCORE = 300;
+    private static final int MAX_SCORE = 850;
+
     public boolean isApproved(int creditScore,
                               double amount,
                               String accountStatus) {
@@ -11,7 +14,7 @@ public class CreditScoreCheck {
             return false;
         }
 
-        if (creditScore < 300 || creditScore > 850) {
+        if (creditScore < MIN_SCORE || creditScore > MAX_SCORE) {
             throw new IllegalArgumentException(
                     "Invalid credit score. Score must be between 300 and 850."
             );
