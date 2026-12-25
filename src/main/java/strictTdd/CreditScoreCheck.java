@@ -6,7 +6,17 @@ public class CreditScoreCheck {
                               double amount,
                               String accountStatus) {
 
-        return !"Closed".equals(accountStatus) &&
-                !"Suspended".equals(accountStatus);
+        if ("Closed".equals(accountStatus) ||
+                "Suspended".equals(accountStatus)) {
+            return false;
+        }
+
+        if (creditScore < 300) {
+            throw new IllegalArgumentException(
+                    "Invalid credit score. Score must be between 300 and 850."
+            );
+        }
+
+        return true;
     }
 }
