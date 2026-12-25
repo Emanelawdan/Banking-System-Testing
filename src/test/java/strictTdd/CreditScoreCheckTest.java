@@ -52,7 +52,12 @@ class CreditScoreCheckTest {
         assertTrue(check.isApproved(600, 700.0, "Verified"));
     }
 
+    @Test
+    void shouldApproveLowValueTransactionWithLowCreditScore() {
+        CreditScoreCheck check = new CreditScoreCheck();
 
+        assertTrue(check.isApproved(400, 500.0, "Verified"));
+    }
 
 
 }
