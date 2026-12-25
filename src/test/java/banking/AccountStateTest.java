@@ -116,5 +116,13 @@ import static org.junit.jupiter.api.Assertions.*;
             assertEquals(1000.0, acc.getBalance());
             assertEquals(500.0, target.getBalance());
         }
+        @Test
+        void Test10_AppealFromSuspended() {
+            Account acc = new Account("ACC011", 1000.0, "Suspended");
+
+            acc.updateStatus("Appeal");
+
+            assertEquals("Verified", acc.getStatus());
+        }
     }
 
