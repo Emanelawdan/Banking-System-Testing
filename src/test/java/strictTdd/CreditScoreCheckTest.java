@@ -35,4 +35,14 @@ class CreditScoreCheckTest {
         assertThrows(IllegalArgumentException.class,
                 () -> check.isApproved(851, 700.0, "Verified"));
     }
+
+
+    @Test
+    void shouldRejectHighValueTransactionWithLowCreditScore() {
+        CreditScoreCheck check = new CreditScoreCheck();
+
+        assertFalse(check.isApproved(599, 700.0, "Verified"));
+    }
+
+
 }
